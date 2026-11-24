@@ -20,4 +20,6 @@ Canonical workspace for the Fiduciary project and its #BuildHybridAI 2026 resear
 
 ## Current State
 
-No Fiduciary application source code has been located or started. Current work is evidence-led product research and a narrow MVP decision. The next step is to continue the requested 10-source research batch, then write down the product decision and implementation boundary before creating the app.
+The first 10-source human-AI evidence-review research pass is saved in [`handoff/FIDUCIARY_HUMAN_AI_RESEARCH_2026-11-25.md`](handoff/FIDUCIARY_HUMAN_AI_RESEARCH_2026-11-25.md). The private GitHub remote is configured. A client-side TypeScript core now models the synthetic deposition, resolves exact quotes to source coordinates, validates evidence links, and tracks review coverage. Its tests, type-check, and dependency audit pass.
+
+There is no frontend or dev server yet. The next phase is the Web/Chrome review interface; start a local server when that phase has a working screen. Firebase AI Logic and App Check are not wired yet.
