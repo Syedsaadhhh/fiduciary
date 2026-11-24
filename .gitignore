@@ -1,0 +1,20 @@
+# Session exports and user-specific source records
+/previous-session
+/earlier-session-export.json
+
+# Locally archived source material and supplied prototype
+/research/buildhybridai-2026/
+/research/prototype/*.pdf
+/research/prototype/*.txt
+
+# Local secrets and generated dependencies/build artifacts
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+build/
+.firebase/
+.vercel/
+coverage/
+*.log
