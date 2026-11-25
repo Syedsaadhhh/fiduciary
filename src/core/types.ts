@@ -41,6 +41,7 @@ export type QuoteResolution =
   | { status: "source-resolved"; span: SourceSpan }
   | { status: "not-found" }
   | { status: "ambiguous"; candidates: SourceSpan[] }
+  | { status: "invalid-input" }
   | { status: "invalid-document"; errors: string[] };
 
 export interface FindingValidation {
@@ -59,6 +60,7 @@ export interface CoverageItem {
   page: number;
   line: number;
   status: CoverageStatus;
+  reviewed: boolean;
 }
 
 export interface CoverageLedger {

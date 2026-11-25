@@ -18,3 +18,8 @@ build/
 .vercel/
 coverage/
 *.log
+
+# Generated local inspection output (human audit reports live under handoff/)
+/reports/
+/.scannerwork/
+/.sonar/

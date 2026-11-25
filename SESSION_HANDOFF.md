@@ -37,7 +37,19 @@ Core milestone completed:
 - `src/core/evidence.ts` validates source links and the structure of potential-inconsistency findings without asserting that testimony is legally contradictory.
 - `src/core/evidence.ts` tracks represented, reviewed-but-unrepresented, and unreviewed lines separately.
 - `src/fixtures/synthetic-deposition.ts` contains the explicitly synthetic line-numbered test fixture.
-- `npm test`: 13 tests pass. `npm run typecheck`: pass. `npm audit`: 0 vulnerabilities.
+- The original core milestone had 14 passing tests (earlier handoff incorrectly said 13). The subsequent inspection found defects those tests missed; see the section below.
+
+## Pre-frontend inspection completed
+
+- User requested a hard inspection using SonarQube if practical, then clarified not to force a heavy installation. No SonarQube server, Docker, database, or Java upgrade was installed.
+- Full findings, repairs, verification results, API contract changes, and outstanding blockers: `handoff/CORE_INSPECTION_2026-11-25.md`.
+- Official `eslint-plugin-sonarjs` 4.2.3 runs locally with 296 configured recommended Sonar rules. Baseline scan found two complexity issues; post-fix scan has zero errors/warnings, with no disabled rules.
+- Regression cases reproduced 17 failures in the previous core. Fixed padded citations, gaps between lines, overlapping conflict evidence, rejected/invalid coverage, conflation of representation with human review, malformed runtime inputs, and Unicode boundaries.
+- `CoverageItem.reviewed` is now independent of representation. `unreviewedLineCount` includes represented-but-unreviewed lines. Frontend must not treat counts as disjoint.
+- `QuoteResolution` includes `invalid-input`; quote matching is whitespace-normalized, case-sensitive, and fails closed across pages. A resolved quote does not verify claim entailment or semantic contradiction.
+- Added bounded runtime validators, 47 tests, V8 coverage, `npm run check`, and GitHub Actions checks with read-only permissions and pinned action SHAs. Coverage is 98.01% lines and 94.28% branches for the executable core; dependency audit reports zero vulnerabilities.
+- `reports/`, `coverage/`, and scanner caches are ignored. Preserve the user's unrelated, untracked `The_Count_of_Monte_Cristo.epub`; do not stage it.
+- Existing authorization covers timely commits/pushes to the private repository. No public release or external Sonar upload was requested.
 
 The next research and build actions are:
 
@@ -50,7 +62,7 @@ The next research and build actions are:
 
 ## Implementation Phases
 
-The user prefers work to be split across sessions: backend/core logic, frontend, deployment, submission, then demo video. The project should not have a conventional server backend unless a concrete need is discovered: Firebase AI Logic runs client-side and raw deposition text must remain in the browser. The client-side core phase is complete; implement the frontend next.
+The user prefers work to be split across sessions: backend/core logic, frontend, deployment, submission, then demo video. The source-verification core has been inspected and hardened; frontend development can proceed with the synthetic fixture. This does not complete the backend/inference/privacy pipeline: sanitizer, vault, payload-bound approval, egress gate, Firebase AI Logic, App Check, probes, restoration mapping, receipt, and network proof remain unbuilt.
 
 When the research/product gate is satisfied, work in small runnable vertical slices. Keep tests and Firebase configuration reproducible, then hand off with the exact commands and current status. Do not deploy, submit, publish, or make account changes without explicit confirmation.
 
@@ -69,7 +81,9 @@ Before a session ends or approaches its turn limit:
 - Workspace setup files were created and source material copied on 2026-11-25.
 - Git is initialized and the initial checkpoint has been pushed; check `.git` and `git status` before making future changes.
 - No frontend or dev-server command exists yet; this phase has no runnable web screen.
-- `npm test`: 13 passing tests.
+- `npm test`: 47 passing tests.
 - `npm run typecheck`: passing.
-- `npm audit`: 0 vulnerabilities after upgrading Vitest to 5.1.1.
+- SonarJS/ESLint: 0 errors and 0 warnings.
+- Core coverage: 98.01% lines, 94.28% branches; enforced minimums 90% lines/statements/functions and 80% branches.
+- `npm audit`: 0 reported vulnerabilities.
 - Firebase AI Logic/App Check: not configured or integrated yet.

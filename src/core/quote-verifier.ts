@@ -1,127 +1,116 @@
-import type {
-  QuoteResolution,
-  SourceSpan,
-  TranscriptDocument,
-  TranscriptLine,
-} from "./types";
+import { isNonemptyText, isSourceSpan, INPUT_LIMITS } from "./input-validation";
 import { validateTranscriptDocument } from "./transcript-validation";
+import type { QuoteResolution, SourceSpan, TranscriptDocument, TranscriptLine } from "./types";
+
+interface IndexedLine {
+  line: TranscriptLine;
+  start: number;
+  end: number;
+}
+
+interface SourceBlock {
+  text: string;
+  lines: IndexedLine[];
+}
 
 function normalizeWhitespace(value: string): string {
-  return value.trim().replace(/\s+/g, " ");
+  return value.trim().replace(/\s+/gu, " ");
 }
 
 function sameCoordinates(left: SourceSpan, right: SourceSpan): boolean {
   return (
-    left.pageStart === right.pageStart &&
-    left.lineStart === right.lineStart &&
-    left.pageEnd === right.pageEnd &&
-    left.lineEnd === right.lineEnd &&
+    left.pageStart === right.pageStart && left.lineStart === right.lineStart &&
+    left.pageEnd === right.pageEnd && left.lineEnd === right.lineEnd &&
     left.speaker === right.speaker
   );
 }
 
-function includesExactPhrase(source: string, quote: string): boolean {
-  const isWordCharacter = (character: string | undefined): boolean =>
-    character !== undefined && /[\p{L}\p{N}_]/u.test(character);
-
-  let index = source.indexOf(quote);
-  while (index >= 0) {
-    const before = source[index - 1];
-    const after = source[index + quote.length];
-    const quoteStartsWithWordCharacter = isWordCharacter(quote[0]);
-    const quoteEndsWithWordCharacter = isWordCharacter(quote.at(-1));
-    const startsInsideWord = quoteStartsWithWordCharacter && isWordCharacter(before);
-    const endsInsideWord = quoteEndsWithWordCharacter && isWordCharacter(after);
-
-    if (!startsInsideWord && !endsInsideWord) return true;
-    index = source.indexOf(quote, index + 1);
-  }
-
-  return false;
+function canJoin(previous: TranscriptLine | undefined, next: TranscriptLine): boolean {
+  // No inferred page boundaries or missing source lines: fail closed across either.
+  return previous !== undefined && previous.speaker === next.speaker &&
+    previous.page === next.page && previous.line + 1 === next.line;
 }
 
-function spanFor(lines: TranscriptLine[], quote: string): SourceSpan {
-  const first = lines[0];
-  const last = lines.at(-1);
+function indexSource(document: TranscriptDocument): SourceBlock[] {
+  const blocks: SourceBlock[] = [];
+  let previous: TranscriptLine | undefined;
+  let block: SourceBlock = { text: "", lines: [] };
 
-  if (!first || !last) {
-    throw new Error("Cannot build a source span from an empty line range");
+  for (const line of document.lines) {
+    if (!canJoin(previous, line)) {
+      block = { text: "", lines: [] };
+      blocks.push(block);
+    }
+    const start = block.text.length + (block.text ? 1 : 0);
+    const text = normalizeWhitespace(line.text);
+    block.text += `${block.text ? " " : ""}${text}`;
+    block.lines.push({ line, start, end: start + text.length });
+    previous = line;
   }
+  return blocks;
+}
 
-  return {
-    pageStart: first.page,
-    lineStart: first.line,
-    pageEnd: last.page,
-    lineEnd: last.line,
-    speaker: first.speaker,
-    quote,
-  };
+function isWordCharacter(character: string): boolean {
+  return /[\p{L}\p{N}\p{M}_]/u.test(character);
+}
+
+function hasWordBoundaries(text: string, quote: string, start: number): boolean {
+  const characters = Array.from(quote);
+  const before = Array.from(text.slice(Math.max(0, start - 2), start)).at(-1) ?? "";
+  const afterCodePoint = text.codePointAt(start + quote.length);
+  const after = afterCodePoint === undefined ? "" : String.fromCodePoint(afterCodePoint);
+  return !(isWordCharacter(characters[0] ?? "") && isWordCharacter(before)) &&
+    !(isWordCharacter(characters.at(-1) ?? "") && isWordCharacter(after));
+}
+
+function findMatches(block: SourceBlock, quote: string): SourceSpan[] {
+  const matches: SourceSpan[] = [];
+  let offset = block.text.indexOf(quote);
+  while (offset >= 0) {
+    if (hasWordBoundaries(block.text, quote, offset)) {
+      const first = block.lines.find((item) => item.start <= offset && offset < item.end);
+      const lastOffset = offset + quote.length - 1;
+      const last = block.lines.find((item) => item.start <= lastOffset && lastOffset < item.end);
+      if (first && last) {
+        matches.push({
+          pageStart: first.line.page, lineStart: first.line.line,
+          pageEnd: last.line.page, lineEnd: last.line.line,
+          speaker: first.line.speaker, quote,
+        });
+      }
+    }
+    offset = block.text.indexOf(quote, offset + 1);
+  }
+  return matches;
+}
+
+function resolutionFor(matches: SourceSpan[]): QuoteResolution {
+  const [span] = matches;
+  if (!span) return { status: "not-found" };
+  if (matches.length > 1) return { status: "ambiguous", candidates: matches };
+  return { status: "source-resolved", span };
 }
 
 export function resolveQuote(
   document: TranscriptDocument,
   quote: string,
-  expected?: Pick<SourceSpan, "pageStart" | "lineStart" | "pageEnd" | "lineEnd" | "speaker">,
+  expected?: Omit<SourceSpan, "quote">,
 ): QuoteResolution {
-  const documentErrors = validateTranscriptDocument(document);
-  if (documentErrors.length > 0) {
-    return { status: "invalid-document", errors: documentErrors };
+  const errors = validateTranscriptDocument(document);
+  if (errors.length > 0) return { status: "invalid-document", errors };
+  if (!isNonemptyText(quote, INPUT_LIMITS.quoteCharacters)) return { status: "not-found" };
+  if (expected !== undefined && !isSourceSpan({ ...expected, quote })) {
+    return { status: "invalid-input" };
   }
 
-  const normalizedQuote = normalizeWhitespace(quote);
-  if (!normalizedQuote) return { status: "not-found" };
-
-  const candidates: SourceSpan[] = [];
-
-  for (let start = 0; start < document.lines.length; start += 1) {
-    const first = document.lines[start];
-    if (!first) continue;
-
-    const range: TranscriptLine[] = [];
-
-    for (let end = start; end < document.lines.length; end += 1) {
-      const line = document.lines[end];
-      if (!line || line.speaker !== first.speaker) break;
-      range.push(line);
-
-      // Line breaks are layout, so compare exact wording after whitespace normalization.
-      const sourceText = normalizeWhitespace(range.map((item) => item.text).join(" "));
-      if (!includesExactPhrase(sourceText, normalizedQuote)) continue;
-
-      candidates.push(spanFor(range, normalizedQuote));
-      break;
-    }
-  }
-
-  const uniqueCandidates = candidates.filter(
-    (candidate, index) =>
-      candidates.findIndex((other) => sameCoordinates(candidate, other)) === index,
-  );
-
-  if (expected) {
-    const matching = uniqueCandidates.filter((candidate) =>
-      sameCoordinates(candidate, { ...candidate, ...expected }),
-    );
-    if (matching.length === 1) {
-      return { status: "source-resolved", span: matching[0]! };
-    }
-    return matching.length > 1
-      ? { status: "ambiguous", candidates: matching }
-      : { status: "not-found" };
-  }
-
-  if (uniqueCandidates.length === 1) {
-    return { status: "source-resolved", span: uniqueCandidates[0]! };
-  }
-  if (uniqueCandidates.length > 1) {
-    return { status: "ambiguous", candidates: uniqueCandidates };
-  }
-  return { status: "not-found" };
+  const normalized = normalizeWhitespace(quote);
+  const matches = indexSource(document).flatMap((block) => findMatches(block, normalized));
+  const candidates = expected === undefined ? matches :
+    matches.filter((candidate) => sameCoordinates(candidate, { ...expected, quote }));
+  return resolutionFor(candidates);
 }
 
-export function verifySourceSpan(
-  document: TranscriptDocument,
-  span: SourceSpan,
-): QuoteResolution {
+export function verifySourceSpan(document: TranscriptDocument, span: SourceSpan): QuoteResolution {
+  if (!isSourceSpan(span)) return { status: "invalid-input" };
   return resolveQuote(document, span.quote, span);
 }

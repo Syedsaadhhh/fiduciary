@@ -5,10 +5,19 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src --max-warnings 0",
+    "lint:report": "eslint src --format json --output-file reports/sonarjs.json --max-warnings 0",
+    "check": "npm run typecheck && npm run lint && npm run test:coverage && npm audit"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@vitest/coverage-v8": "5.1.1",
+    "eslint": "10.15.0",
+    "eslint-plugin-sonarjs": "4.2.3",
     "typescript": "^5.9.3",
+    "typescript-eslint": "8.74.0",
     "vitest": "^5.1.1"
   }
 }
