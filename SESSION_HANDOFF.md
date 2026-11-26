@@ -76,6 +76,9 @@ The next exact build actions are:
 - Final `npm run test:e2e`: 10 production browser journeys passed in 52.3s, one installed Chrome worker. Review/source focus, independent coverage, local persistence/recovery, metadata export, keyboard/dialogs, CSP/network, four viewport widths, reduced motion, automated axe checks, payload approval/edit invalidation and seeded-identifier blocking all pass.
 - `npm run dev` is running at `http://127.0.0.1:5173` (PID 3852 at start). `npm run build` and `npm run preview` serve production at port 4173. Playwright manages its preview server during tests. Captures under ignored `reports/` were inspected visually; Chrome extension screenshot timed out, so use Playwright captures for repeatable visual QA.
 - Pipeline foundation is deterministic, manually curated for the synthetic fixture, memory only, and has no network transport; `cloudAllowed` is always false. Firebase AI Logic/App Check, genuine on-device extraction, adversarial probe, bounded retry, cloud gating and inference receipt remain unbuilt. Do not describe the new preview as Nano or anonymity.
+- Added the Firebase SDK integration boundary after the restart: public env validation, App Check Enterprise/debug initialization, limited-use tokens, Firebase AI Logic `ONLY_ON_DEVICE`, post-click device initialization, strict `on_device` response acceptance, and a transcript-free capability probe in Processing boundary. No Firebase project/config exists yet; the probe remains disabled.
+- Project creation was opened in the authenticated Firebase Console but not completed before the server restart. Browser is disconnected now. Next run: reopen the console and complete the dedicated Fiduciary project/Web app creation; record only public config fields locally in ignored `.env`, never a debug token/secret.
+- `npm install firebase` briefly left package files zero-filled when the server restarted. Restored both package files from `116ba20`, installed Firebase `13.4.0`, added `@grpc/grpc-js` `1.14.7` override, and verified `npm audit`/`npm audit --omit=dev` at zero. Do not run force audit fixes.
 - Implementation/research checkpoint **`9d432b1df2ea5b0d94ed5856c5bb3e414596c225`** is committed and pushed to private `main`. [GitHub Actions run 45728558590](https://github.com/Syedsaadhhh/fiduciary/actions/runs/45728558590) passed the complete check and all 10 production browser journeys on Ubuntu/Node 24/Chromium (1m5s). A following documentation-only commit records this result; the tested executable code is unchanged.
 - At implementation checkpoint, the only untracked files are the unrelated EPUB and `books/`; preserved and excluded from commits. Generated captures/private Gmail source links remain under ignored `reports/`. Agent-opened Gmail/app Chrome tabs were closed. Local dev server remains running; if it has stopped, use `npm run dev` in this workspace.
 
@@ -100,9 +103,17 @@ Before a session ends or approaches its turn limit:
 - Workspace setup files were created and source material copied on 2026-11-25.
 - Git is initialized and the initial checkpoint has been pushed; check `.git` and `git status` before making future changes.
 - Frontend runs locally at `http://127.0.0.1:5173` via `npm run dev`.
-- `npm test`: 76 passing tests; `npm run test:e2e`: 10 passing journeys.
+- `npm test`: 97 passing tests; `npm run test:e2e`: 10 passing journeys.
 - `npm run typecheck`: passing.
 - SonarJS/ESLint: 0 errors and 0 warnings.
-- Core/review/privacy coverage: 98.80% lines, 95.20% branches; enforced minimums remain 90% lines/statements/functions and 80% branches. Original core modules remain unchanged.
+- Core/review/privacy coverage: 98.53% lines, 95.75% branches, 98.94% functions; enforced minimums remain 90% lines/statements/functions and 80% branches.
 - `npm audit`: 0 reported vulnerabilities.
+- UI/UX Remaster (Frontend Phase 1):
+  - Upgraded typography tokens from unreadable micro-text (7px-8px) to accessible scale (11px-16px, 26px headings).
+  - Cleaned AI-tell defensive text ("Hand-authored for this synthetic sample" -> "Synthesized findings from evidence", "No AI analysis has run" -> "On-Device Sandbox Mode · Zero Network Egress").
+  - Fixed action asymmetry: paired primary `Accept finding` with a balanced, high-contrast semantic `Reject` button.
+  - Improved line-review affordance with 32px targets and clear hover/active states.
+  - Symmetrical grid split with high-definition citation cards and unified design tokens.
+  - Fixed Windows Playwright invocation via explicit node CLI entry in `package.json`.
 - Firebase AI Logic/App Check: not configured or integrated yet.
+- Firebase AI Logic/App Check code boundary: implemented but not configured. Project creation, Web app config, App Check site key/registration/enforcement, debug-token safelisting, and live `on_device` probe remain pending.

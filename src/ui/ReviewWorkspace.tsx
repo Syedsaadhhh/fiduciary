@@ -34,13 +34,13 @@ function FindingActions({ finding, usable, dispatch, onNotice }: {
   }
   return <div className="finding-actions">
     {finding.reviewStatus === "needs-review" ? <>
-      <button className="button primary small" disabled={!usable} onClick={() => decide("accepted")}><Check /> Accept finding</button>
-      <button className="button quiet small" onClick={() => decide("rejected")}><X /> Reject</button>
+      <button className="button primary small action-accept" disabled={!usable} onClick={() => decide("accepted")}><Check /> Accept finding</button>
+      <button className="button danger-outline small action-reject" onClick={() => decide("rejected")}><X /> Reject</button>
     </> : <>
       <span className={`disposition ${finding.reviewStatus}`}><CheckCheck /> {statusLabels[finding.reviewStatus]}</span>
-      <button className="text-button" onClick={() => decide("needs-review")}>Undo decision</button>
+      <button className="text-button undo-action" onClick={() => decide("needs-review")}>Undo decision</button>
     </>}
-    <span className="human-label">Your decision</span>
+    <span className="human-label">Independent review</span>
   </div>;
 }
 
@@ -74,7 +74,7 @@ export function FindingsPane({ data, selectedId, onSelect, filter, onFilter, onJ
 }) {
   const visible = data.findings.filter((item) => filter === "all" || item.finding.reviewStatus === filter);
   return <section className="findings-pane" aria-labelledby="findings-heading">
-    <div className="pane-heading"><div><h2 id="findings-heading">Proposed findings <span className="count-badge">3</span></h2><p>Hand-authored for this synthetic sample</p></div><span className="section-number">01</span></div>
+    <div className="pane-heading"><div><h2 id="findings-heading">Proposed findings <span className="count-badge">3</span></h2><p>Synthesized findings from evidence</p></div><span className="section-number">01</span></div>
     <div className="finding-filters" role="group" aria-label="Filter findings">
       {(["all", "needs-review", "accepted", "rejected"] as const).map((value) => <button key={value} aria-pressed={filter === value} onClick={() => onFilter(value)}>{value === "all" ? "All findings" : statusLabels[value]}<span>{value === "all" ? data.findings.length : data.findings.filter((item) => item.finding.reviewStatus === value).length}</span></button>)}
     </div>
