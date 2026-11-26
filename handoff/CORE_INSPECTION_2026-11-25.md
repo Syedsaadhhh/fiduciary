@@ -70,6 +70,8 @@ npm run lint:report
 
 Reports are generated under `reports/` and `coverage/` and excluded from commits. A GitHub Actions workflow runs the same check on pushes to `main` and pull requests, using read-only repository permissions and pinned action commits. Its existence alone is not a passing CI result; inspect the actual run.
 
+**Observed CI result:** inspection commit `18fc2933080af8794a271342e80c1861c1ed8e11` passed the complete workflow on Ubuntu/Node 24: [run 45665833344](https://github.com/Syedsaadhhh/fiduciary/actions/runs/45665833344). Local Windows and Linux CI checks both passed.
+
 ## Frontend integration contract
 
 - `resolveQuote` can return `source-resolved`, `not-found`, `ambiguous`, `invalid-document`, or `invalid-input`. Never render a green citation for other results. Multiple identical occurrences on one line remain ambiguous.
