@@ -48,7 +48,7 @@
 - Production bundle: 271.17 kB JS / 84.15 kB gzip; 32.34 kB CSS / 6.75 kB gzip at final code build. No remote assets or model calls. The observed review journey issued local GET asset requests only; CSP blocked a harmless outbound fetch probe.
 - `git diff --check` — passed (only Windows line-ending notices).
 - After normalizing the focused capture's scroll/focus position, `npm run test:e2e -- --grep "prepared payload UI"` — 1 passing; refreshed payload capture visually inspected. Only screenshot setup changed after the full 10-journey run.
-- GitHub workflow now installs Chromium and runs the production journeys after `check`; its current remote outcome must be inspected separately from local results.
+- GitHub workflow installs Chromium and runs the production journeys after `check`. **Observed remote result:** implementation checkpoint `9d432b1df2ea5b0d94ed5856c5bb3e414596c225` passed all checks and the 10 production journeys on Ubuntu/Node 24/Chromium: [run 45728558590](https://github.com/Syedsaadhhh/fiduciary/actions/runs/45728558590), completed successfully in 1m5s. This is separate from the local Windows/Chrome result.
 
 ## Limits and next integration
 
@@ -58,3 +58,7 @@
 - Automated axe checks do not establish WCAG conformance. No NVDA/JAWS study, litigator usability study, field effectiveness or novelty validation has occurred.
 - Gmail/IDE/credit findings and current Firebase setup sources are in `PIPELINE_READINESS_2026-11-26.md`.
 - Connected Chrome 158 on Windows exposes the Prompt API, but its `LanguageModel.availability()` returned `unavailable`. No flag/model download changes were made. Resolve that actual device/browser state before claiming live on-device inference.
+
+## Checkpoint
+
+Implementation/research checkpoint `9d432b1` is committed and pushed to private `main`. A following documentation-only checkpoint records the observed remote result and rollover state; it does not change executable code. Unrelated `books/` and `The_Count_of_Monte_Cristo.epub` remain untracked and untouched. Raw/private email source reference and generated screenshots stay under ignored `reports/`. Both agent-opened Chrome tabs (Gmail and the app inspection tab) were closed; the development server remains running.
