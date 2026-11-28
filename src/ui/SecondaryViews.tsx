@@ -1,8 +1,10 @@
-import { ArrowUpRight, Check, Circle, FileText, Laptop, LockKeyhole, Network, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Check, Circle } from "lucide-react";
+import type { EvidenceFinding } from "../core/types";
 import { syntheticDeposition } from "../fixtures/synthetic-deposition";
 import type { ReviewAction } from "../review/model";
 import type { ReviewData } from "./ReviewWorkspace";
 import { PayloadWorkbench } from "./PayloadWorkbench";
+import { OnDeviceProbe } from "./OnDeviceProbe";
 
 export function CoverageView({ data, onJump, dispatch }: { readonly data: ReviewData; readonly onJump: (id: string) => void; readonly dispatch: (action: ReviewAction) => void }) {
   return <section className="secondary-surface coverage-view" aria-labelledby="coverage-heading">
@@ -12,16 +14,9 @@ export function CoverageView({ data, onJump, dispatch }: { readonly data: Review
   </section>;
 }
 
-export function ProcessingView() {
-  const steps = [
-    { Icon: FileText, title: "Bundled synthetic transcript", detail: "The sample is read by this browser. No document upload.", status: "Available", ready: true },
-    { Icon: Laptop, title: "On-device privacy pass", detail: "Firebase AI Logic on-device inference is not connected.", status: "Not connected", ready: false },
-    { Icon: ShieldCheck, title: "Candidate payload & local approval", detail: "Prepare and inspect a fixture-only preview below. Approval cannot enable cloud processing.", status: "Local foundation", ready: false },
-    { Icon: Network, title: "Cloud evidence analysis", detail: "Cloud processing stays blocked until the privacy pipeline exists.", status: "Blocked", ready: false },
-  ];
+export function ProcessingView({ onFindings }: { readonly onFindings: (findings: EvidenceFinding[]) => void }) {
   return <section className="secondary-surface processing-view" aria-labelledby="processing-heading">
-    <div className="secondary-heading"><span className="eyebrow">PROCESSING BOUNDARY</span><h2 id="processing-heading">Know what leaves the page.</h2><p>This build runs a synthetic evidence-review workflow in your browser. The proposed findings are hand-authored. No AI inference has run.</p></div>
-    <div className="processing-grid"><div className="processing-steps">{steps.map(({ Icon, title, detail, status, ready }, index) => <div className="processing-step" key={title}><span className={`step-icon ${ready ? "ready" : ""}`}><Icon /></span><div><span className="step-number">STEP {index + 1}</span><h3>{title}</h3><p>{detail}</p><span className={`processing-status ${ready ? "ready" : ""}`}>{status}</span></div></div>)}</div><aside className="payload-empty"><LockKeyhole /><span className="eyebrow">CLOUD PROCESSING</span><h3>No cloud payload authorized.</h3><p>The local candidate below can be reviewed without enabling a cloud request.</p><dl><div><dt>AI requests</dt><dd>0</dd></div><div><dt>Cloud authorization</dt><dd>Blocked</dd></div><div><dt>Inference receipt</dt><dd>Unavailable</dd></div></dl><button className="button secondary" disabled>Run AI analysis</button><p className="fine-print">AI analysis is unavailable in this build. You can review the sample testimony and export your review metadata.</p></aside></div>
-    <PayloadWorkbench />
+    <div className="secondary-heading"><span className="eyebrow">PROCESSING BOUNDARY</span><h2 id="processing-heading">Know what leaves the page.</h2><p>Keep the original in this browser. Inspect and approve the masked fictional sample, test it with a cloud adversary, then generate source-linked findings through Firebase hybrid inference. Arbitrary documents remain disabled.</p></div>
+    <OnDeviceProbe /><PayloadWorkbench onFindings={onFindings} />
   </section>;
 }

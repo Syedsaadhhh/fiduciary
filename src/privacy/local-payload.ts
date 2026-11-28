@@ -35,6 +35,27 @@ function fixtureVault(): VaultEntry[] {
   ].sort((left, right) => right.value.length - left.value.length);
 }
 
+const contextVault: VaultEntry[] = [
+  { value: "five minutes", placeholder: "[INTERVAL_1]", category: "Interval" },
+  { value: "inspection time", placeholder: "[ACTIVITY_1]", category: "Activity" },
+  { value: "alarm", placeholder: "[EVENT_1]", category: "Event" },
+];
+
+function fixtureLines(vault: readonly VaultEntry[]) {
+  return syntheticDeposition.lines.map(({ page, line, speaker, text }) => {
+    let sanitized = text;
+    for (const entry of vault) sanitized = sanitized.replaceAll(entry.value, entry.placeholder);
+    return { page, line, speaker, text: sanitized };
+  });
+}
+
+export interface ApprovedFixturePayload {
+  readonly text: string;
+  readonly revision: number;
+  readonly sha256: string;
+  readonly bytes: number;
+}
+
 function normalizedWords(text: string): string {
   return ` ${text.normalize("NFKC").toLocaleLowerCase("en").replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
 }
@@ -81,7 +102,7 @@ async function sha256(text: string): Promise<string> {
   return [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-/** In-memory fixture draft. It has no network transport and can never permit cloud egress. */
+/** In-memory fixture draft. It grants no network access itself; the live gate rechecks its exact approval. */
 export class LocalPayloadDraft {
   readonly #vault = fixtureVault();
   readonly #changes: ReplacementSummary[];
@@ -89,6 +110,7 @@ export class LocalPayloadDraft {
   #revision = 1;
   #lastPreview: PayloadPreview | null = null;
   #approvedRevision: number | null = null;
+  #generalized = false;
 
   constructor() {
     const counts = new Map<string, number>();
@@ -136,10 +158,39 @@ export class LocalPayloadDraft {
     this.#approvedRevision = revision;
   }
 
+  /** The live route accepts only our exact fictional fixture, never arbitrary edited testimony. */
+  async approvedFixturePayload(): Promise<ApprovedFixturePayload> {
+    const preview = await this.preview();
+    if (!preview.approvedLocally || preview.issues.length > 0) throw new Error("Approve the current checked payload before inference.");
+    const decoded = JSON.parse(preview.text) as { lines: unknown[] };
+    const allowed = fixtureLines(this.#vault);
+    if (JSON.stringify(decoded.lines) !== JSON.stringify(allowed)) {
+      throw new Error("Live inference accepts only the bundled sanitized fictional sample. Restore the sample before sending.");
+    }
+    return Object.freeze({ text: preview.text, revision: preview.revision, sha256: preview.sha256, bytes: preview.bytes });
+  }
+
+  isCurrent(payload: ApprovedFixturePayload): boolean {
+    return this.#revision === payload.revision && this.#approvedRevision === payload.revision && this.#text === payload.text;
+  }
+
+  /** A single additional, local transformation. New bytes always require new approval. */
+  generalizeFixture(): void {
+    if (this.#generalized) throw new Error("The sample allows only one generalization retry.");
+    this.#generalized = true;
+    this.#vault.push(...contextVault);
+    this.edit(JSON.stringify({ document: "synthetic-sample", lines: fixtureLines(this.#vault) }, null, 2));
+  }
+
+  restoreText(text: string): string {
+    let restored = text;
+    for (const entry of [...this.#vault].reverse()) restored = restored.replaceAll(entry.placeholder, entry.value);
+    return restored;
+  }
+
   restoreSpan(span: unknown): QuoteResolution {
     if (!isSourceSpan(span)) return { status: "invalid-input" };
-    let quote = span.quote;
-    for (const entry of this.#vault) quote = quote.replaceAll(entry.placeholder, entry.value);
+    const quote = this.restoreText(span.quote);
     // Model coordinates and restored wording must still pass the existing exact verifier.
     return verifySourceSpan(syntheticDeposition, { ...span, quote });
   }

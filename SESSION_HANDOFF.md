@@ -2,7 +2,44 @@
 
 **Workspace:** `E:\BuildhybridAi`  
 **Project:** Fiduciary for #BuildHybridAI 2026  
-**Updated:** 2026-11-26
+**Updated:** 2026-11-28
+
+## November 28 restart continuation
+
+- Refreshed the official Devpost dates on Nov 29: judging runs Dec 10, 9:00 AM through Dec 16, 2:00 PM Pacific Time; winners are announced Dec 21 at 12:00 PM PT. Submission deadline remains Nov 30 at 2:00 PM PT. The Sprint 3 grant was issued Nov 27 and is valid for about four days, so it will expire well before judging; it cannot be scheduled for the judging window. No Firebase or Vercel configuration was changed.
+- Recovered the canonical workspace and reran `npm run check`: typecheck, lint, 119 unit tests, coverage (98.99% lines, 96.50% branches, 99.18% functions, 98.36% statements), production build, 10 production journeys, 4 intercepted hybrid journeys, and `npm audit` with 0 vulnerabilities all passed.
+- The Firebase integration and Vercel redeploy are still not released. Current local Firebase web config exists, but production App Check setup has not been verified or completed. Do not ship debug mode or enable production inference without a valid production App Check setup.
+- The staged implementation remains uncommitted and unpushed. Keep `The_Count_of_Monte_Cristo.epub` and `books/` untracked and untouched. No Vercel CLI install or project link was found in this workspace.
+- Opened the existing Devpost draft's Additional info screen, filled only its working-demo URL field with `https://fiduciary-gray.vercel.app/`, and clicked Save & continue. The page advanced to the finalization screen; no submit control was clicked. Persistence was not independently verified after the browser restart. Project remains a draft (`submitted_at: null`); video remains empty.
+- Inspected the BuildHybridAI-specific Devpost Credits emails, not the separate Kiro offer. Sprint 3 approval was sent Nov 26 and the temporary Google Cloud account/project credentials arrived Nov 27. The email says it includes project quota but gives no numeric quota or dollar amount; the account lasts about four days, the project is deleted when it expires, there is no credit card/no charge, and use is restricted to this hackathon. Final sprint deadline: Nov 30 at 2:00 PM PT. Credential attachments and the one-time sign-in details were not copied into the workspace or handoff.
+- Re-verified Devpost's working-demo field by reloading the Additional info form: it retains `https://fiduciary-gray.vercel.app/`. No other submission fields were changed in this continuation; the final Submit control was not clicked.
+- Current Firebase project `fiduciary-7d489` has its Web app registered for Fraud Defense (reCAPTCHA Enterprise), with a 40-character site key, and Firebase AI Logic Basic enforcement is already enabled. The reCAPTCHA key is marked Incomplete and currently lists only `fiduciary-7d489.web.app` and `fiduciary-7d489.firebaseapp.com`; add `fiduciary-gray.vercel.app` before using it on Vercel. Vercel's project currently has no environment variables. Local `.env.development.local` is debug mode and must not be shipped.
+- The Chrome relay is connected, but Firebase/Vercel/Devpost tabs stopped responding during the console inspection; closing the agent-owned release tabs timed out. No App Check key/domain changes, Vercel variables, deployment, commit, push, or final submission occurred. The project deploy is blocked until the browser responds, then configure production values for the durable Firebase project (not the four-day temporary project), deploy the staged source, and verify the hosted sample flow.
+- Next: reload or close the unresponsive agent-owned Chrome tabs and resume in the connected browser. Preserve the submitted deadline and temporary-account limits; do not store/share the issued credentials. Do not click final submission.
+
+## November 28 continuation: verification and Devpost draft
+
+- Restarted the local Vite server at `http://127.0.0.1:5173/`. The current browser build shows the Firebase AI Logic and App Check processing boundary, including the `ONLY_ON_DEVICE` probe, sanitized fictional-sample approval, and restricted hybrid path. The local page loaded with no browser console errors.
+- Ran the remaining collision-focused tests with `npm test -- --run src/review/model.test.ts src/core/quote-verifier.test.ts src/core/inspection-regressions.test.ts src/pipeline/session.test.ts -t "overlap|duplicate|collision|substring|same testimony|conflict evidence" --reporter verbose`. Five tests passed: overlapping cited/unreviewed counts, duplicate review IDs, duplicate transcript coordinates, overlapping testimony substrings rejected as independent conflict evidence, and duplicate-click cancellation with uncertain-egress recording.
+- Re-ran `npm run check`: TypeScript, ESLint/SonarJS, 119 unit tests, coverage, production build, 10 production browser journeys, and 4 intercepted hybrid journeys passed. The chained command initially exited at `npm audit` because the registry request reset with `ECONNRESET`; an immediate standalone `npm audit` retry passed with 0 vulnerabilities. Coverage was 98.99% lines, 96.50% branches, 99.18% functions, and 98.36% statements.
+- Added the standard Apache 2.0 `LICENSE` file and pushed private commit `b9c1230` to `origin/main`. The repository remains private by user direction until the release window.
+- Updated the existing Devpost draft for project `1561517` through the authenticated MCP and Chrome flow. The draft now has the title `Fiduciary`, source-first tagline, original project story, built-with tags, GitHub link, Pakistan, individual submitter, no organization, `11-22-26` start date, new-project selection, Web (Chrome), Firebase AI Logic explanation, local testing instructions, three eligibility confirmations, and the private repository's license URL. YouTube remains empty and no gallery media was uploaded. Chrome is intentionally left on the Devpost finalization page. The final `Submit project` control was not clicked.
+- Checked `https://fiduciary-gray.vercel.app/`. It loads and is useful as a hosted UI reference, but it is not the current local build: its processing screen says Firebase AI Logic is not connected and cloud processing stays blocked, while the current local build includes the Firebase/App Check boundary and sanitized hybrid flow. Do not use this Vercel URL as the final judging demo until it is redeployed from the current source and configured with the intended Firebase environment. No Vercel redeploy or production Firebase configuration change was made.
+
+## November 27 continuation — current checkpoint
+
+- New user authorization: deploy the connected current frontend/pipeline and fill the existing Devpost submission draft with original, professional wording. Leave the YouTube video link empty and do not submit the entry. Deployment setup, production verification and draft editing are active work; final submission/video creation are later steps. User requests no em dashes in new presentation copy.
+- This section supersedes older statements below that Firebase, the fixture transport, bounded probe retry, and inference receipts are unbuilt. Historical milestones remain for provenance.
+- The user supplied the previous session's unfinished checkpoint: a live Firebase run reportedly completed the sanitized cloud probe and generated two source-matched findings; App Check exchanged tokens and captured inference requests returned HTTP 200 without the protected fixture names/identifiers. These live observations have not been repeated in this continuation and are not independently established by intercepted tests.
+- Code now implements Firebase AI Logic/App Check, a cloud-only probe and `PREFER_ON_DEVICE` evidence generation with cloud fallback restricted to the bundled sanitized fictional sample. Approval is bound to exact payload bytes/revision; arbitrary edited testimony cannot use the live route. Probe concerns block evidence, with one local generalization and fresh approval before a final retry. Generated findings enter review as needs-review; an exportable metadata receipt records routing, hashes, timing and limitations.
+- Scope clarification: the user-provided checkpoint states that this fictional-sample fallback is explicitly approved. This is a limited addition to the original `handoff/FIDUCIARY_MVP_SCOPE.md` journey, not approval for raw-source cloud fallback, arbitrary uploads or real client data. Curated fixture replacements are not Nano extraction.
+- Nano was unavailable on this hardware in the previous live session. This continuation's hybrid tests deliberately force the unavailable state; they do not remeasure hardware capability. Genuine raw-source on-device extraction and real deposition processing remain unimplemented/unverified and blocked. No claim of anonymity, legal compliance, or full hackathon readiness is supported.
+- Fixed `e2e/pipeline.hybrid.spec.ts` to intercept both exact App Check hosts, including `content-firebaseappcheck.googleapis.com`, which appears in the installed SDK. All other nonlocal/unrecognized requests remain aborted. The first rerun passed 3/4 journeys; the remaining failure was a receipt locator spanning separate elements after successful generation. Scoped that assertion to the evidence receipt list item.
+- `npm run check` passed after the interceptor/locator corrections: TypeScript; SonarJS/ESLint with no warnings; 119 unit tests across 9 files; coverage 98.99% lines, 96.50% branches, 99.18% functions, 98.36% statements; production build; 10 existing browser journeys (40.3s); 4 intercepted hybrid journeys (26.0s); dependency audit with 0 reported vulnerabilities. Coverage applies to the files included by `vitest.config.ts`, not the entire Firebase transport/pipeline/UI.
+- A follow-up inspection found the same missing SDK hostname in the configured production CSP. Added only `https://content-firebaseappcheck.googleapis.com` to that existing allowlist; default unconfigured builds still deny connections. The final `npm run check` rerun after this change passed: 119 unit tests, TypeScript, lint, the same coverage figures, production build, all 10 existing journeys (53.4s), all 4 hybrid journeys (37.9s), and audit with 0 reported vulnerabilities.
+- Configured-build check: `node ./node_modules/vite/bin/vite.js build --mode csp-check --outDir reports/configured-csp-check` passed using synthetic public Firebase fields and an enterprise-mode test site-key value supplied only to that shell process. Inspected the emitted HTML with `[System.Net.WebUtility]::HtmlDecode` before extracting `connect-src` (HTML entity semicolons otherwise truncate a naive regex). The resulting policy includes the exact SDK App Check origin and no wildcard. This is a local build/policy inspection, not verification of live production App Check; no requests were sent to Firebase. Generated output stays under ignored `reports/`.
+- Inspected `reports/hybrid-generated-review.png`: restored supporting/challenging quotes and focused source line render in the generated review. Automated hybrid checks also pass the receipt accessibility scan and 320px overflow assertion. `git diff --check` passed, with only Git's existing LF/CRLF conversion notices.
+- Changes remain local and include pre-existing implementation/UI/config/package edits. No deployment, public publication, submission, account change, commit or push was performed in this continuation. Preserve `.env`, unrelated `books/`/EPUB, and read-only session exports; never stage secrets or generated reports.
 
 ## Current State
 
@@ -12,7 +49,7 @@
 - Initial durable-workspace checkpoint `92b4d22` is pushed. Session dumps, raw page captures, and the prototype PDF are ignored by Git and remain local.
 - Event research, practitioner findings, prototype, and scope documents have been copied into this workspace.
 - The 10-source cognitive/legal/HCI research pass is saved in `handoff/FIDUCIARY_HUMAN_AI_RESEARCH_2026-11-25.md`.
-- The inspected TypeScript core, a runnable React/Vite frontend, and deterministic local fixture payload foundation are implemented and locally verified. Firebase AI Logic and App Check remain unbuilt.
+- The inspected TypeScript core, React/Vite frontend, deterministic fixture preparation, Firebase AI Logic/App Check integration and sanitized-sample inference flow are implemented. See the November 27 checkpoint for verification and limits.
 - The product direction is a source-first deposition verification workspace: supporting and challenging testimony, human review state, and explicit unreviewed/unrepresented coverage. The privacy gate remains an architectural requirement, not the sole differentiator.
 
 ## Existing Evidence and Decisions
@@ -54,13 +91,11 @@ Core milestone completed:
 
 The next exact build actions are:
 
-1. Resolve the observed on-device browser blocker: connected Chrome 158 on Windows has `LanguageModel`, but `LanguageModel.availability()` returned `unavailable`. Inspect the exact supported flags, device eligibility/storage and SDK behavior; no flags/downloads were changed in this session.
-2. Use the actual Firebase project configuration to integrate Firebase AI Logic and App Check. Any IDE is allowed. No raw-transcript cloud fallback, even when local inference is unavailable.
-3. Continue the existing local draft (`src/privacy/local-payload.ts`), adding verified on-device provenance and a genuine outbound gate. Local preview approval currently cannot send anything and must not become cloud authorization on its own.
-4. Add the sanitized adversarial probe, maximum one generalization retry, model-output adapter with human status reset to needs-review, and non-reconstructive inference receipt. Reuse local quote restoration and exact verification.
-5. Capture actual Firebase runtime requests and prove no raw egress and no send without current payload-bound approval. Current browser tests exercise an always-blocked local sample, not the future live transport.
-6. Check the organizer's account email on/after November 27 when requested; approval for the Sprint 3 list is subject to supply, not active quota. Confirm delivered project and expiry before use.
-7. Validate the interaction with litigators/paralegals before claiming novelty or saved review time; public repo/license, deployment, submission and video remain later phases requiring their existing approvals.
+1. Resolve the on-device browser blocker before implementing or claiming raw-source Nano extraction. The previous live Chrome session reported `LanguageModel.availability()` as `unavailable`; successful cloud fallback does not resolve this. The approved sample now passes the full local automated suite.
+2. Preserve the approved fictional-sample boundary: exact-payload approval, source verification, one generalization retry, truthful inference-source receipts, no raw-transcript cloud fallback.
+3. If further live proof is needed, capture a fresh Firebase run and save only bounded/redacted evidence. Intercepted SDK journeys establish application behavior, not live project configuration, quota, service attestation or on-device capability. A configured build's CSP was inspected, but production App Check behavior has not been validated live.
+4. Check the organizer's account email on/after November 27 only when requested; approval for the Sprint 3 list is subject to supply, not active quota. Confirm delivered project and expiry before use.
+5. Validate the interaction with litigators/paralegals before claiming novelty or saved review time; public repo/license, deployment, submission and video remain later phases requiring their existing approvals.
 
 ## November 26 prompt research and frontend build
 
@@ -84,7 +119,7 @@ The next exact build actions are:
 
 ## Implementation Phases
 
-The user prefers work to be split across sessions: backend/core logic, frontend, deployment, submission, then demo video; in this session they also authorized starting the pipeline. Frontend and a deterministic fixture-only in-memory replacement map/preview/check/approval/restoration foundation are now complete. Genuine on-device extraction, Firebase AI Logic, App Check, adversarial probe, bounded retry, outbound enforcement and an inference/privacy receipt still need implementation and live network proof. Do not mistake fixture controls for a production sanitizer or complete hybrid workflow.
+The user prefers work to be split across sessions: backend/core logic, frontend, deployment, submission, then demo video; pipeline work was also authorized. The frontend, fixture-only in-memory preparation/approval/restoration and Firebase sanitized-sample pipeline are implemented. Genuine raw-source on-device extraction remains blocked; see the November 27 checkpoint for the distinction between the previous reported live run and this continuation's intercepted verification. Do not mistake curated fixture controls for a production sanitizer or a fully validated hybrid submission.
 
 When the research/product gate is satisfied, work in small runnable vertical slices. Keep tests and Firebase configuration reproducible, then hand off with the exact commands and current status. Do not deploy, submit, publish, or make account changes without explicit confirmation.
 
@@ -103,10 +138,10 @@ Before a session ends or approaches its turn limit:
 - Workspace setup files were created and source material copied on 2026-11-25.
 - Git is initialized and the initial checkpoint has been pushed; check `.git` and `git status` before making future changes.
 - Frontend runs locally at `http://127.0.0.1:5173` via `npm run dev`.
-- `npm test`: 97 passing tests; `npm run test:e2e`: 10 passing journeys.
+- November 27 final `npm run check`: 119 passing unit tests across 9 files; 10 existing production browser journeys and 4 intercepted hybrid browser journeys passed.
 - `npm run typecheck`: passing.
 - SonarJS/ESLint: 0 errors and 0 warnings.
-- Core/review/privacy coverage: 98.53% lines, 95.75% branches, 98.94% functions; enforced minimums remain 90% lines/statements/functions and 80% branches.
+- Reported instrumented-file coverage: 98.99% lines, 96.50% branches, 99.18% functions, 98.36% statements; enforced minimums remain 90% lines/statements/functions and 80% branches. The report does not establish whole-app/pipeline/transport coverage.
 - `npm audit`: 0 reported vulnerabilities.
 - UI/UX Remaster (Frontend Phase 1):
   - Upgraded typography tokens from unreadable micro-text (7px-8px) to accessible scale (11px-16px, 26px headings).
@@ -115,5 +150,5 @@ Before a session ends or approaches its turn limit:
   - Improved line-review affordance with 32px targets and clear hover/active states.
   - Symmetrical grid split with high-definition citation cards and unified design tokens.
   - Fixed Windows Playwright invocation via explicit node CLI entry in `package.json`.
-- Firebase AI Logic/App Check: not configured or integrated yet.
-- Firebase AI Logic/App Check code boundary: implemented but not configured. Project creation, Web app config, App Check site key/registration/enforcement, debug-token safelisting, and live `on_device` probe remain pending.
+- Firebase AI Logic/App Check integration and sanitized-sample transport are implemented; local project configuration and a successful live cloud run were reported in the user-provided checkpoint. This continuation makes no new account/configuration changes or live service attestation.
+- A genuine live `on_device` response, raw-source Nano extraction, real deposition handling, production App Check enforcement and final submission readiness remain unverified.

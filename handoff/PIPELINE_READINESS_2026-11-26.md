@@ -41,6 +41,14 @@ This establishes an immediate on-device integration blocker on the current brows
 
 This class has no network transport and always reports `cloudAllowed: false`. Approval records that this exact preview was reviewed locally; it is not an egress authorization. Re-identification probing, semantic preservation evaluation and live Firebase operation remain unimplemented. The manually curated fixture policy is not general entity detection or anonymization.
 
+## Firebase integration boundary added after restart
+
+The `firebase` Web SDK is now installed at `13.4.0`. `src/firebase/config.ts` validates only public Web config and an App Check site key from `.env`; `src/firebase/client.ts` initializes App Check with `ReCaptchaEnterpriseProvider`, enables limited-use App Check tokens, creates a model with `InferenceMode.ONLY_ON_DEVICE`, initializes the device model after the user clicks, and rejects responses unless the SDK reports `InferenceSource.ON_DEVICE` (`"on_device"`). No Firebase client is initialized when configuration is absent or invalid. `src/ui/OnDeviceProbe.tsx` exposes a fixed, transcript-free capability check in the Processing boundary.
+
+The dependency install briefly corrupted `package.json` and `package-lock.json` with zero bytes when the previous server restarted during `npm install`; both were restored from checkpoint `116ba20` before reinstalling. An npm override pins `@grpc/grpc-js` to `1.14.7`; `npm audit --omit=dev` and the full install audit currently report zero vulnerabilities. Firebase's `@firebase/util` and `protobufjs` install scripts remain pending npm allow-scripts review; no scripts were manually approved.
+
+The Firebase project creation dialog was reached in the authenticated console before the restart, but the project was not created and no console settings were changed. The browser is currently disconnected; resume project creation in the next connected browser run. No project ID, Web config, reCAPTCHA key or debug token exists in this workspace.
+
 ## Scope expansion authorized in this session
 
 The user explicitly asked to start the pipelines as well as the frontend if IDE restrictions do not prevent it. This authorizes local implementation and testing, and inspection of the credit email. It does not authorize deployment/publication, changing billing, registering a new project/account, changing the Devpost submission, or sending messages.

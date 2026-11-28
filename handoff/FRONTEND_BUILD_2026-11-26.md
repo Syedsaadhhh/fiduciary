@@ -59,6 +59,13 @@
 - Gmail/IDE/credit findings and current Firebase setup sources are in `PIPELINE_READINESS_2026-11-26.md`.
 - Connected Chrome 158 on Windows exposes the Prompt API, but its `LanguageModel.availability()` returned `unavailable`. No flag/model download changes were made. Resolve that actual device/browser state before claiming live on-device inference.
 
+## Firebase integration slice
+
+- Added `.env.example` with public Firebase Web config and App Check site-key names only; `.env*` remains ignored. Added `src/firebase/config.ts` setup validation and `src/firebase/client.ts` Firebase AI Logic/App Check initialization boundary.
+- `ONLY_ON_DEVICE`, limited-use App Check tokens, post-interaction device initialization and strict `InferenceSource.ON_DEVICE` response checking are implemented. A fixed capability probe is available in `src/ui/OnDeviceProbe.tsx`; it never sends transcript text.
+- No project was created before the server restart. No actual Firebase config, App Check key or debug token is present. The probe stays disabled and the app remains local-only until the next connected console run supplies a dedicated project/Web app.
+- Firebase SDK installation initially reported four high findings through the transitive Firestore package; pinning `@grpc/grpc-js` to `1.14.7` via npm override reduced `npm audit` and `npm audit --omit=dev` to zero. Recheck this against the current registry on future installs; do not use `npm audit fix --force` blindly because its suggested Firebase downgrade is breaking.
+
 ## Checkpoint
 
 Implementation/research checkpoint `9d432b1` is committed and pushed to private `main`. A following documentation-only checkpoint records the observed remote result and rollover state; it does not change executable code. Unrelated `books/` and `The_Count_of_Monte_Cristo.epub` remain untracked and untouched. Raw/private email source reference and generated screenshots stay under ignored `reports/`. Both agent-opened Chrome tabs (Gmail and the app inspection tab) were closed; the development server remains running.

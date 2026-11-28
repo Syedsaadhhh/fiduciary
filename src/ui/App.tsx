@@ -26,7 +26,7 @@ function downloadReview(content: string) {
 
 export function App() {
   const review = useReview();
-  const data = deriveReview(review.state);
+  const data = deriveReview(review.state, review.proposals);
   const [view, setView] = useState<View>("review");
   const [selectedId, setSelectedId] = useState("entry-timing");
   const [findingFilter, setFindingFilter] = useState<FindingFilter>("all");
@@ -47,7 +47,7 @@ export function App() {
   }
 
   function exportSnapshot() {
-    try { downloadReview(exportReview(review.state)); setNotice("Review snapshot downloaded. It contains review metadata, not transcript text or an inference receipt."); }
+    try { downloadReview(exportReview(review.state, review.proposals)); setNotice("Review snapshot downloaded. It contains review metadata, not transcript text or an inference receipt."); }
     catch { setNotice("The review snapshot could not be downloaded. Your review remains in this tab."); }
   }
 
@@ -66,9 +66,12 @@ export function App() {
         <div className="page-heading"><div><div className="heading-kicker"><span className="accent-rule" /> DEPOSITION REVIEW</div><h1>Evidence, <em>in context.</em></h1><p>Inspect witness testimony, evaluate consistency, and audit source coverage.</p></div><button className="button secondary export-button" onClick={exportSnapshot}><ArrowDownToLine /> Export review</button></div>
         {(review.recovered || !review.storageAvailable) && <p className="session-warning" role="status">{review.recovered ? "Saved review metadata was invalid. A fresh sample review has been opened. " : ""}{!review.storageAvailable && "Session storage is unavailable. Reloading may clear your review."}</p>}
         <section className="review-overview" aria-label="Review overview"><div className="document-overview"><span className="document-icon"><FileText /></span><div><strong>Jordan Lee</strong><span>Synthetic deposition <span className="dot-separator">·</span> 1 page <span className="dot-separator">·</span> 10 lines</span></div></div><div className="overview-stat"><strong>{String(pendingCount).padStart(2, "0")}</strong><span>Findings to review</span></div><div className="overview-progress"><div><strong>{reviewedCount}<span> / 10</span></strong><span>Source lines reviewed</span></div><progress value={reviewedCount} max={10} aria-label="Human source-line review progress" /></div><button className="outside-link" onClick={() => setView("coverage")}><span><strong>{outsideCount}</strong> lines outside findings</span><ArrowUpRight /></button></section>
-        {view === "review" && <><div className="workspace-context"><span className="context-label">THE LOADING DOCK ACCOUNT</span><button className="text-button" onClick={() => setDialog("guide")}><Info /> What does “Source matched” mean?</button></div><div className="review-grid"><FindingsPane data={data} selectedId={selectedId} onSelect={setSelectedId} filter={findingFilter} onFilter={setFindingFilter} onJump={jumpToSource} dispatch={review.dispatch} onNotice={setNotice} /><TranscriptPane data={data} jump={jump} query={query} onQuery={setQuery} filter={sourceFilter} onFilter={setSourceFilter} onJump={jumpToSource} dispatch={review.dispatch} /></div><div className="workspace-bottom"><span><LockKeyhole /> On-Device Sandbox Mode · Zero Network Egress</span><button className="text-button" onClick={() => setView("processing")}>View processing boundary <ArrowRight /></button></div></>}
+        {view === "review" && <><div className="workspace-context"><span className="context-label">THE LOADING DOCK ACCOUNT</span><button className="text-button" onClick={() => setDialog("guide")}><Info /> What does “Source matched” mean?</button></div><div className="review-grid"><FindingsPane data={data} selectedId={selectedId} onSelect={setSelectedId} filter={findingFilter} onFilter={setFindingFilter} onJump={jumpToSource} dispatch={review.dispatch} onNotice={setNotice} /><TranscriptPane data={data} jump={jump} query={query} onQuery={setQuery} filter={sourceFilter} onFilter={setSourceFilter} onJump={jumpToSource} dispatch={review.dispatch} /></div><div className="workspace-bottom"><span><LockKeyhole /> {review.proposals[0]?.id.startsWith("ai-") ? "Firebase proposals · Quotes restored and matched locally · Human review required" : "Hand-authored sample findings · Review stays in this browser"}</span><button className="text-button" onClick={() => setView("processing")}>View processing boundary <ArrowRight /></button></div></>}
         {view === "coverage" && <CoverageView data={data} onJump={jumpToSource} dispatch={review.dispatch} />}
-        {view === "processing" && <ProcessingView />}
+        <div hidden={view !== "processing"}><ProcessingView onFindings={(findings) => {
+          review.replaceFindings(findings); setSelectedId(findings[0]?.id ?? ""); setFindingFilter("all"); setView("review");
+          setNotice("Firebase proposals loaded. Quotes matched locally; all findings and source lines require fresh human review.");
+        }} /></div>
         <footer className="page-footer"><span>FIDUCIARY <span className="dot-separator">/</span> EVIDENCE REVIEW PLATFORM</span><span>Synthetic testimony. Human judgment.</span></footer>
         <div className="status-message" role="status" aria-live="polite">{notice}</div>
       </main>

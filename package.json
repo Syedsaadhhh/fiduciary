@@ -8,12 +8,13 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test:e2e": "node ./node_modules/@playwright/test/cli.js test",
+    "test:e2e:hybrid": "node ./node_modules/@playwright/test/cli.js test --config playwright.hybrid.config.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src --max-warnings 0",
     "lint:report": "eslint src --format json --output-file reports/sonarjs.json --max-warnings 0",
-    "check": "npm run typecheck && npm run lint && npm run test:coverage && npm run build && npm run test:e2e && npm audit"
+    "check": "npm run typecheck && npm run lint && npm run test:coverage && npm run build && npm run test:e2e && npm run test:e2e:hybrid && npm audit"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

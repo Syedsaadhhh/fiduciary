@@ -21,7 +21,7 @@ function Citation({ span, relation, onJump }: {
   return <button className={`citation ${relation}`} onClick={() => line && onJump(line.id)} aria-label={`Open ${relation} source, page ${span.pageStart} line ${span.lineStart}`}>
     <span className="citation-label">{relation === "challenges" ? "Later account" : "Source testimony"}<ArrowUpRight /></span>
     <q>{span.quote}</q>
-    <span className="citation-footer"><span>p. {span.pageStart}:{span.lineStart}{span.lineEnd !== span.lineStart && `–${span.lineEnd}`} <span className="speaker-label">Witness · A</span></span><span>{relation === "challenges" ? "Challenging span" : "Supporting span"}</span></span>
+    <span className="citation-footer"><span>p. {span.pageStart}:{span.lineStart}{span.lineEnd !== span.lineStart && `–${span.lineEnd}`} <span className="speaker-label">{span.speaker === "A" ? "Witness" : "Question"} · {span.speaker}</span></span><span>{relation === "challenges" ? "Challenging span" : "Supporting span"}</span></span>
   </button>;
 }
 
@@ -54,7 +54,7 @@ function FindingCard({ item, index, selected, onSelect, onJump, dispatch, onNoti
   return <article className={`finding-card ${selected ? "selected" : ""}`} aria-label={`Finding ${index + 1}`}>
     <button className="finding-select" onClick={onSelect} aria-expanded={selected} aria-controls={`finding-${finding.id}`}>
       <span className="finding-meta"><span className={`kind-label ${isPair ? "warning" : ""}`}>{isPair ? "Potential inconsistency" : "Testimony"}</span><span className="finding-number">{String(index + 1).padStart(2, "0")}</span></span>
-      <span className="finding-title">{findingTitles[finding.id]}<ChevronRight className={selected ? "rotated" : ""} /></span>
+      <span className="finding-title">{findingTitles[finding.id] ?? finding.claim}<ChevronRight className={selected ? "rotated" : ""} /></span>
       {!selected && <span className="compact-finding"><span>{finding.evidence.map((link) => `p. ${link.span.pageStart}:${link.span.lineStart}`).join("  /  ")}</span><span>{statusLabels[finding.reviewStatus]}</span></span>}
     </button>
     {selected && <div id={`finding-${finding.id}`} className="finding-content">
@@ -74,7 +74,7 @@ export function FindingsPane({ data, selectedId, onSelect, filter, onFilter, onJ
 }) {
   const visible = data.findings.filter((item) => filter === "all" || item.finding.reviewStatus === filter);
   return <section className="findings-pane" aria-labelledby="findings-heading">
-    <div className="pane-heading"><div><h2 id="findings-heading">Proposed findings <span className="count-badge">3</span></h2><p>Synthesized findings from evidence</p></div><span className="section-number">01</span></div>
+    <div className="pane-heading"><div><h2 id="findings-heading">Proposed findings <span className="count-badge">{data.findings.length}</span></h2><p>{data.findings[0]?.finding.id.startsWith("ai-") ? "Firebase AI proposals · human review required" : "Hand-authored sample proposals"}</p></div><span className="section-number">01</span></div>
     <div className="finding-filters" role="group" aria-label="Filter findings">
       {(["all", "needs-review", "accepted", "rejected"] as const).map((value) => <button key={value} aria-pressed={filter === value} onClick={() => onFilter(value)}>{value === "all" ? "All findings" : statusLabels[value]}<span>{value === "all" ? data.findings.length : data.findings.filter((item) => item.finding.reviewStatus === value).length}</span></button>)}
     </div>

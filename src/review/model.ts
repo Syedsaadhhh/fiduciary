@@ -66,7 +66,7 @@ export function serializeReview(state: ReviewState): string {
   });
 }
 
-export function reviewReducer(state: ReviewState, action: ReviewAction): ReviewState {
+export function reviewReducer(state: ReviewState, action: ReviewAction, proposals: EvidenceFinding[] = sampleFindings): ReviewState {
   if (action.type === "reset") return emptyReview();
   if (action.type === "toggle-line") {
     if (!syntheticDeposition.lines.some((line) => line.id === action.id)) return state;
@@ -75,7 +75,7 @@ export function reviewReducer(state: ReviewState, action: ReviewAction): ReviewS
     else ids.add(action.id);
     return { ...state, reviewedLineIds: [...ids] };
   }
-  const proposal = sampleFindings.find((finding) => finding.id === action.id);
+  const proposal = proposals.find((finding) => finding.id === action.id);
   if (!proposal || !isDisposition(action.status)) return state;
   if (action.status === "accepted" && validateFinding(syntheticDeposition, proposal).errors.length > 0) return state;
   return { ...state, dispositions: { ...state.dispositions, [action.id]: action.status } };
@@ -89,20 +89,20 @@ export function prepareFindings(document: TranscriptDocument, proposals: Evidenc
   });
 }
 
-export function deriveReview(state: ReviewState) {
-  const findings = prepareFindings(syntheticDeposition, sampleFindings, state);
+export function deriveReview(state: ReviewState, proposals: EvidenceFinding[] = sampleFindings) {
+  const findings = prepareFindings(syntheticDeposition, proposals, state);
   const coverage = buildCoverageLedger(syntheticDeposition, findings.map((item) => item.finding), state.reviewedLineIds);
   return { findings, coverage };
 }
 
-export function exportReview(state: ReviewState): string {
-  const { findings, coverage } = deriveReview(state);
+export function exportReview(state: ReviewState, proposals: EvidenceFinding[] = sampleFindings): string {
+  const { findings, coverage } = deriveReview(state, proposals);
   return JSON.stringify({
     format: "fiduciary-review-snapshot", version: 1,
-    documentId: syntheticDeposition.id, synthetic: true, proposalOrigin: "hand-authored",
+    documentId: syntheticDeposition.id, synthetic: true, proposalOrigin: proposals === sampleFindings ? "hand-authored" : "firebase-ai-logic",
     findings: findings.map(({ finding, usable }) => ({ id: finding.id, disposition: finding.reviewStatus, sourceMatched: usable })),
     sourceReview: coverage.items.map((item) => ({ lineId: item.lineId, reviewed: item.reviewed, cited: item.status === "represented" })),
-    inferencePerformed: false,
+    inferencePerformed: proposals !== sampleFindings,
     limitations: ["Review snapshot, not a privacy or inference receipt.", "Source matching does not establish claim entailment, truth or legal contradiction."],
   }, null, 2);
 }
