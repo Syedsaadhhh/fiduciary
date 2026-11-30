@@ -119,9 +119,43 @@ test("layouts fit narrow widths, reduced motion and a desktop viewport", async (
     }
   }
   await page.getByRole("button", { name: "Evidence review 3", exact: true }).click();
-  await page.screenshot({ path: "reports/frontend-desktop.png", fullPage: true });
+  await page.screenshot({ path: "reports/fiduciary-lilac-desktop.png", fullPage: true });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: "reports/frontend-mobile.png", fullPage: true });
+  await page.screenshot({ path: "reports/fiduciary-lilac-mobile.png", fullPage: true });
+});
+
+test("light metallic-purple system keeps matter context and readable controls on mobile", async ({ page }) => {
+  await page.goto("/");
+  const theme = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const sidebar = getComputedStyle(document.querySelector(".sidebar")!);
+    return {
+      canvas: root.getPropertyValue("--canvas").trim(),
+      accent: root.getPropertyValue("--accent").trim(),
+      surface: root.getPropertyValue("--surface-sheen").trim(),
+      sidebar: sidebar.backgroundImage,
+    };
+  });
+  expect(theme.canvas).toBe("#f7f3fb");
+  expect(theme.accent).toBe("#69429a");
+  expect(theme.surface).toContain("linear-gradient");
+  expect(theme.sidebar).toContain("linear-gradient");
+
+  await page.setViewportSize({ width: 320, height: 844 });
+  await expect(page.getByText("Loading dock inquiry")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const smallestVisibleText = await page.evaluate(() => Math.min(...Array.from(document.querySelectorAll("body *"))
+    .filter((element) => element.childNodes.length && Array.from(element.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim()))
+    .filter((element) => element.getClientRects().length > 0)
+    .map((element) => Number.parseFloat(getComputedStyle(element).fontSize))));
+  expect(smallestVisibleText).toBeGreaterThanOrEqual(11);
+
+  await page.getByRole("button", { name: "Source coverage", exact: true }).click();
+  const mobileLabels = await page.locator(".coverage-table td").evaluateAll((cells) => cells.map((cell) => getComputedStyle(cell, "::before").content));
+  expect(mobileLabels).toContain('"Testimony"');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const mobileA11y = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(mobileA11y.violations).toEqual([]);
 });
 
 test("local payload preview binds approval to exact bytes and blocks seeded identifiers", async ({ page }) => {
@@ -165,5 +199,5 @@ test("prepared payload UI remains accessible and fits at 320px", async ({ page }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); window.scrollTo(0, 0); });
-  await page.screenshot({ path: "reports/payload-preview-desktop.png", fullPage: true });
+  await page.screenshot({ path: "reports/fiduciary-payload-desktop.png", fullPage: true });
 });

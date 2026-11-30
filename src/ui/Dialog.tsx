@@ -18,11 +18,11 @@ export function HelpDialog({ kind, onClose, onReset }: {
       <div className="dialog-actions"><button className="button secondary" onClick={onClose}>Keep my review</button><button className="button primary" onClick={onReset}>Reset sample review</button></div>
     </> : <>
       <h2 id="dialog-title">Read closely. Decide for yourself.</h2>
-      <p>This fictional deposition has 10 source lines and 3 hand-authored findings. No AI analysis has run.</p>
+      <p>This synthetic deposition has 10 source lines and opens with 3 hand-authored proposals. Configured processing can replace them with proposals from the approved sanitized fixture; all findings require human review.</p>
       <div className="guide-item"><ArrowUpRight /><div><h3>Follow the source</h3><p>Select a quote to jump to its page and line. Read the question and surrounding testimony before deciding.</p></div></div>
       <div className="guide-item"><BookOpen /><div><h3>A match has a narrow meaning</h3><p>“Source matched” means the wording, page, line and speaker match this sample. It does not establish that a claim follows, that testimony is true, or that a legal contradiction exists.</p></div></div>
       <div className="guide-item"><CheckCheck /><div><h3>Keep two kinds of review separate</h3><p>Accept or reject a proposed finding. Mark source lines reviewed separately, including those outside any finding. Accepting a finding never marks its lines reviewed.</p></div></div>
-      <p className="fine-print">Review metadata stays in this tab’s session storage when available. Export contains review metadata only. The processing view has an in-memory fixture payload preview; AI inference, cloud processing and a privacy receipt are not available.</p>
+      <p className="fine-print">Review metadata stays in this tab’s session storage when available. Export contains review metadata only. Processing is limited to an explicitly approved sanitized version of the bundled fictional sample; the original testimony and private replacement map stay in this browser. Real deposition processing is unavailable while genuine on-device extraction remains unverified.</p>
       <button className="button primary" onClick={onClose}>Back to the testimony <ArrowUpRight /></button>
     </>}
   </dialog>;

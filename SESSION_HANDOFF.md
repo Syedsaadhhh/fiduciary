@@ -2,9 +2,47 @@
 
 **Workspace:** `E:\BuildhybridAi`  
 **Project:** Fiduciary for #BuildHybridAI 2026  
-**Updated:** 2026-11-28
+**Updated:** 2026-11-30
+
+## November 30: UI remaster to Light Metallic Purple & full verification
+
+- Executed complete visual remaster of the Fiduciary application matching the light metallic purple reference benchmark:
+  - Replaced legacy dark-green/moss palette (`#245749`, `#1a2623`, `#d8e9bc`) with semantic metallic purple design tokens in `src/ui/styles.css`: amethyst rail (`#342247` to `#1d1427`), liquid chrome borders (`linear-gradient(135deg, #ffffff 0%, #e4d6ed 40%, #d3bce3 100%)`), satin glass surfaces (`var(--surface-sheen)`), and high-contrast ink (`#261a32`).
+  - Modernized typography: purged archaic Georgia/Times New Roman serif fonts; standardized on geometric sans (`Inter` / `Segoe UI Variable` / system sans) for interface and testimony readability, with tabular monospace for transcript coordinates and payload hashes.
+  - Replaced all sub-11px micro-text rules in media queries with an accessible minimum (11px metadata, 12px-13px controls, 14px testimony). Added persistent matter context and labeled rows for mobile viewports (320px/390px).
+  - Upgraded action styling: balanced semantic primary Accept and danger-outline Reject buttons, 40px line-review hit targets, and chrome telemetry cards.
+  - Updated copy in `App.tsx` and `Dialog.tsx` to truthfully represent that original testimony stays local in the browser while configured processing uses an explicitly approved, sanitized fixture payload.
+  - Updated `DESIGN.md` specification to prototype-2 light metallic purple standard.
+- Full automated test suite verification (`npm run check`):
+  - TypeScript (`tsc --noEmit`): passed cleanly with 0 errors.
+  - ESLint / SonarJS (`eslint src --max-warnings 0`): 0 errors, 0 warnings.
+  - Vitest Unit & Invariant Tests (`vitest run --coverage`): 119 tests passed across 9 files (98.99% line coverage, 96.50% branch coverage, 99.18% function coverage, 98.36% statement coverage).
+  - Production build (`vite build`): compiled successfully (assets: `index-EbPJLasg.css` 41.17 KB / gzip 8.62 KB, `index-BRtIm7kN.js` 365.24 KB / gzip 113.45 KB).
+  - Playwright E2E browser suite: all 11 production journeys passed (1.6m), including responsive checks at 320px/390px/768px/1440px, keyboard focus return, CSP egress denial, and Axe WCAG A/AA audits.
+  - Playwright Hybrid suite (`playwright.hybrid.config.ts`): all 4 intercepted hybrid pipeline journeys passed (53.7s).
+  - `npm audit`: 0 vulnerabilities reported.
+- Preserved all untouched user files (`The_Count_of_Monte_Cristo.epub`, `books/`, and historical handoff docs).
+
+## November 29: production release verified in connected Chrome
+
+- Resumed the requested `glowing-island` worktree and moved this session into it. Initial worktree was clean at `33e1a275acca6bfec731a3f26eb173ee5fbb806b`, matching local `main` and `origin/main`. The old uncommitted/unpushed/undeployed checkpoint below is superseded by direct inspection: Vercel already serves that commit from its ready production deployment.
+- Used the user's connected Chrome through `browse` for every remote interaction. Production reCAPTCHA already includes `fiduciary-gray.vercel.app` and reports Protected; Firebase Web app is Registered. Firebase AI Logic shows Basic - Enforced, Replay - Off. All eight expected Vercel variables already exist with Production scope. No keys, account settings, source, deployment or repository visibility needed changing.
+- Fresh hosted verification at `https://fiduciary-gray.vercel.app/` accepted Enterprise App Check tokens. The fixed ONLY_ON_DEVICE capability probe reported unavailable; raw-source Nano extraction remains unimplemented/unverified. The existing fictional-sample cloud route remains the only demonstrated live inference path.
+- Prepared and approved the 1,441-byte sample preview, SHA-256 `387daa837ee33956d3fb420da03fddaef8efbfce9344147d26a85a6fdfa59adf`. The live cloud probe and evidence request both returned HTTP 200, carried App Check headers and exactly that payload, contained none of the ten protected fixture values, and produced two locally source-matched findings. Both observed inference sources were `in_cloud`.
+- Downloaded the actual inference receipt to `C:\Users\ATEC\Downloads\fiduciary-inference-receipt.json`. Offline comparison against the redacted browser capture verified both instruction-plus-DATA hashes and byte counts, both approved-payload hashes, complete outcome, two findings, and `rawOnDeviceInferenceVerified: false`. Inspected receipt rendering; opened the generated challenging citation and confirmed focus on `source-p1-l06` with restored original wording. Browser error capture returned no errors.
+- Updated only Devpost's saved technology explanation and testing instructions to describe the verified hosted flow and honest Nano limitation. Saved through Save & continue and read both fields back after reopening Additional info. Working demo URL persists; video was independently empty before the edit and was not changed. Final terms checkbox and Submit project were untouched. Entry remains a draft.
+- Details, direct URLs, evidence limits and offline verification command are in `handoff/RELEASE_VERIFICATION_2026-11-29.md`. No application code changed, so the previously passing 119-unit-test/14-browser-journey suite was not rerun. This continuation performed live production checks, not intercepted inference tests.
+- `git diff --check` passed in both glowing-island and `E:\BuildhybridAi`; output contained only the existing LF/CRLF conversion notice. The final browser error read was empty and diagnostic capture was stopped. Release tabs opened by this continuation were closed; the user's lent Firebase tab was preserved.
+- Remaining contest work: demo video, explicitly authorized repository publication, final eligibility/rules confirmation and submission. Actual on-device inference is still a material unverified requirement; do not describe the fictional cloud success as a complete hybrid/Nano demonstration. No new commit, push, deployment or final submission occurred in this continuation. New release notes and handoff edits are local; unrelated canonical workspace files and Spur notes are preserved.
 
 ## November 28 restart continuation
+
+### November 29: second project, Spur
+
+- User resumed Spur and authorized actual local code fixes for complete light/dark themes, live battlecards/radar, streaming speech, executive memo, stage-based loading, and timer reset. Spur source is `C:\Users\ATEC\spur-live`, baseline commit `89f83f7`; no Fiduciary application code was changed.
+- Read Spur source and wrote `FIX_PLAN.md` and its own `SESSION_HANDOFF.md`. First implementation is in place; regression/build/browser verification is in progress. Preserve the pre-existing untracked Spur video/composition assets. No push, deployment, submission, or account configuration changes are authorized by this new task.
+- Found missing real App Check site-key configuration, swallowed live model errors, missing memo error state, mixed final/interim speech loss, text-only clear handler, hardcoded dark styles, and an uppercase inference-source comparison inconsistent with SDK enum values. Real microphone/model behavior must be distinguished from intercepted tests.
+- Spur local completion is now recorded in `C:\Users\ATEC\spur-live\SESSION_HANDOFF.md` and `docs/COMPLETION_2026-11-29.md`: all six fixes implemented; 45 unit/component tests passed; TypeScript/production build passed; all 10 unique browser journeys verified (one multi-scan audit passed a targeted rerun after increasing its overall test budget); both scrolled phone palettes inspected; dependency audit 0 vulnerabilities; diff whitespace check passed. No Fiduciary app code, release, commit, push, deployment, account settings or submission changed. Spur remains local/uncommitted at baseline `89f83f7`; existing video assets were preserved. Remaining live-readiness work is a real App Check Enterprise key and actual microphone/model/project verification, not more claims based on intercepted tests.
 
 - Refreshed the official Devpost dates on Nov 29: judging runs Dec 10, 9:00 AM through Dec 16, 2:00 PM Pacific Time; winners are announced Dec 21 at 12:00 PM PT. Submission deadline remains Nov 30 at 2:00 PM PT. The Sprint 3 grant was issued Nov 27 and is valid for about four days, so it will expire well before judging; it cannot be scheduled for the judging window. No Firebase or Vercel configuration was changed.
 - Recovered the canonical workspace and reran `npm run check`: typecheck, lint, 119 unit tests, coverage (98.99% lines, 96.50% branches, 99.18% functions, 98.36% statements), production build, 10 production journeys, 4 intercepted hybrid journeys, and `npm audit` with 0 vulnerabilities all passed.
